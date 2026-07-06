@@ -1,97 +1,143 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# BLE Device Explorer
 
-# Getting Started
+BLE Device Explorer is a React Native + TypeScript mobile app for inspecting Bluetooth Low Energy peripherals. It is built like a compact DevTools panel for BLE: scan nearby advertisements, connect, discover the GATT database, read and write characteristic values, subscribe to notifications, and decode common Bluetooth SIG characteristics.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## What It Demonstrates
 
-## Step 1: Start Metro
+- Bluetooth and location permission handling for Android and iOS.
+- BLE manager state handling, including powered-off Bluetooth states.
+- Scanning with duplicate suppression by device ID while updating RSSI and advertisement metadata.
+- Filtering by device name, device ID, or advertised service UUID.
+- Device connection, graceful disconnect handling, reconnect support, and GATT discovery.
+- Services and characteristics views with friendly names for common UUIDs.
+- Characteristic read, write-with-response, write-without-response, notify, and indicate flows.
+- Base64 BLE payload decoding into hex, decimal bytes, and UTF-8 text when valid.
+- Hex payload validation and conversion to base64 before writes.
+- Timestamped operation logging for scans, discoveries, connections, reads, writes, notifications, and errors.
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Project Structure
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+```text
+src/
+  ble/
+    BleProvider.tsx      # BLE state, permissions, scan/connect/read/write/notify operations
+    bleManager.ts        # Singleton react-native-ble-plx manager
+    decoders.ts          # Common GATT characteristic decoders
+    gattNames.ts         # Friendly service and characteristic names
+    utils.ts             # UUID, hex, byte, base64, and UTF-8 helpers
+  components/
+    CharacteristicCard.tsx
+    DeviceCard.tsx
+    HexWriteModal.tsx
+    OperationLog.tsx
+    ServiceCard.tsx
+  screens/
+    DeviceScreen.tsx
+    ScannerScreen.tsx
+    ServiceDetailScreen.tsx
+  types/
+    ble.ts
+```
+
+## Run the App
+
+Install dependencies:
 
 ```sh
-# Using npm
+npm install
+```
+
+Start Metro:
+
+```sh
 npm start
-
-# OR using Yarn
-yarn start
 ```
 
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
+Run on Android with a connected phone or emulator:
 
 ```sh
-# Using npm
 npm run android
-
-# OR using Yarn
-yarn android
 ```
 
-### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+Build a debug APK for sideloading onto an Android phone:
 
 ```sh
+cd android
+./gradlew assembleDebug
+```
+
+The generated APK is at:
+
+```text
+android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+Run on iOS:
+
+```sh
+cd ios
 bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
 bundle exec pod install
+cd ..
+npm run ios
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+BLE scanning and connection should be tested on a physical device. Simulators usually cannot scan nearby BLE peripherals.
+
+## Permission Notes
+
+Android:
+
+- Android 12+ requires `BLUETOOTH_SCAN` and `BLUETOOTH_CONNECT`.
+- Android 11 and earlier require location permission for BLE scanning.
+- This app also requests fine location on Android 12+ because many real BLE workflows still depend on location-adjacent scan metadata and OEM behavior can vary.
+- The manifest declares `android.hardware.bluetooth_le` as required.
+
+iOS:
+
+- `NSBluetoothAlwaysUsageDescription` is configured for CoreBluetooth prompts.
+- `NSLocationWhenInUseUsageDescription` is included for platform and device compatibility.
+- If you add background BLE behavior later, enable the proper background modes in Xcode. This app is foreground-only.
+
+## Suggested Test Devices
+
+- Heart-rate straps or watches exposing Heart Rate service `180D`.
+- Battery-powered BLE accessories exposing Battery service `180F`.
+- ESP32 BLE peripherals running a custom GATT server.
+- Environmental sensors exposing Environmental Sensing service `181A`.
+- Nordic UART or similar custom BLE peripherals for read/write/notify testing.
+
+## Common Decoders
+
+The app includes simple decoders for:
+
+- Battery Level `2A19`
+- Heart Rate Measurement `2A37`
+- Device Name `2A00`
+- Manufacturer Name String `2A29`
+- Model Number String `2A24`
+- Serial Number String `2A25`
+- Temperature Measurement `2A1C`
+- Environmental Sensing Temperature `2A6E`
+
+Unknown characteristics fall back to raw hex, decimal bytes, and UTF-8 text when valid.
+
+## Verification
+
+Run unit tests:
 
 ```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
+npm test
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+Run TypeScript checking:
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+```sh
+npx tsc --noEmit
+```
 
-## Step 3: Modify your app
+Run linting:
 
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+```sh
+npm run lint
+```

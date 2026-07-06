@@ -35,7 +35,17 @@
 		<true/>
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string></string>
+	<string>BLE Device Explorer uses location permission when required by the platform to discover nearby Bluetooth devices.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Expo Dev Launcher uses the local network to discover and connect to development servers running on your computer.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_expo._tcp</string>
+	</array>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>BLE Device Explorer scans for and connects to nearby Bluetooth Low Energy devices.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>BLE Device Explorer scans for and connects to nearby Bluetooth Low Energy devices.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIRequiredDeviceCapabilities</key>
